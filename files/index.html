@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FN-Optimizer — Gaming Performance Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --panel:#11151d;
+    --card:#141924;
+    --line:#232a38;
+    --cyan:#00d4ff;
+    --violet:#7c5cff;
+    --green:#3ddc84;
+    --text:#eef1f6;
+    --sub:#8891a0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  .grid-overlay{
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.035) 1px, transparent 1px);
+    background-size:42px 42px;
+    pointer-events:none;
+    z-index:0;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+  /* NAV */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.5px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);}
+  nav a.navlink{color:var(--sub);text-decoration:none;font-size:14px;margin-left:28px;transition:color .2s;}
+  nav a.navlink:hover{color:var(--text);}
+  .nav-cta{
+    background:var(--cyan);color:#000;padding:9px 18px;border-radius:8px;
+    font-weight:700;font-size:13.5px;text-decoration:none;margin-left:28px;
+  }
+
+  /* HERO */
+  .hero{padding:70px 0 40px;position:relative;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:12.5px;
+    letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--cyan);}
+  h1{
+    font-family:'Rajdhani',sans-serif;font-weight:700;
+    font-size:clamp(38px,6vw,64px);line-height:1.03;letter-spacing:-0.5px;
+    max-width:820px;
+  }
+  h1 .accent{color:var(--cyan);}
+  .hero p.sub{
+    color:var(--sub);font-size:17px;max-width:560px;margin-top:22px;line-height:1.6;
+  }
+  .hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--cyan);color:#000;padding:15px 26px;border-radius:10px;
+    font-weight:700;text-decoration:none;font-size:15px;display:inline-flex;align-items:center;gap:10px;
+    box-shadow:0 0 0 1px rgba(0,212,255,0.4), 0 12px 30px -10px rgba(0,212,255,0.5);
+    transition:transform .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-secondary{
+    background:transparent;color:var(--text);padding:15px 22px;border-radius:10px;
+    border:1px solid var(--line);text-decoration:none;font-size:15px;font-weight:600;
+    transition:border-color .2s, color .2s;
+  }
+  .btn-secondary:hover{border-color:var(--cyan);color:var(--cyan);}
+  .req{color:var(--sub);font-size:12.5px;margin-top:16px;font-family:'JetBrains Mono',monospace;}
+
+  /* HUD READOUT */
+  .hud{
+    margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:0;overflow:hidden;
+  }
+  .hud-bar{
+    display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--sub);
+  }
+  .hud-bar .led{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+  .hud-grid{display:grid;grid-template-columns:repeat(4,1fr);}
+  .hud-stat{padding:26px 22px;border-right:1px solid var(--line);}
+  .hud-stat:last-child{border-right:none;}
+  .hud-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;}
+  .hud-value{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;margin-top:8px;}
+  .hud-value.cyan{color:var(--cyan);}
+  .hud-value.violet{color:var(--violet);}
+  .hud-value.green{color:var(--green);}
+  .hud-value span.unit{font-size:15px;color:var(--sub);font-weight:400;margin-left:3px;}
+  .hud-log{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:#5fd9ff;
+    padding:14px 18px;border-top:1px solid var(--line);background:#0d1017;
+    height:76px;overflow:hidden;line-height:1.9;
+  }
+  .hud-log .l0{opacity:.35}.hud-log .l1{opacity:.6}.hud-log .l2{opacity:1}
+
+  /* FEATURES */
+  .section{padding:90px 0;}
+  .section-head{margin-bottom:44px;}
+  .section-head .eyebrow{margin-bottom:14px;}
+  .section-head h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:34px;}
+  .section-head p{color:var(--sub);margin-top:10px;max-width:520px;}
+
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .feat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;
+    transition:border-color .2s, transform .2s;
+  }
+  .feat-card:hover{border-color:rgba(0,212,255,0.4);transform:translateY(-3px);}
+  .feat-icon{
+    width:38px;height:38px;border-radius:9px;background:rgba(0,212,255,0.1);
+    display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:18px;margin-bottom:16px;
+  }
+  .feat-card h3{font-size:16.5px;font-weight:600;margin-bottom:8px;}
+  .feat-card p{color:var(--sub);font-size:13.5px;line-height:1.6;}
+
+  /* STEPS */
+  .steps{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .step{
+    display:grid;grid-template-columns:70px 1fr;padding:26px 26px;border-bottom:1px solid var(--line);
+    background:var(--card);
+  }
+  .step:last-child{border-bottom:none;}
+  .step-num{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:700;font-size:20px;}
+  .step h4{font-size:15.5px;font-weight:600;margin-bottom:5px;}
+  .step p{color:var(--sub);font-size:13.5px;line-height:1.6;}
+  .step code{
+    background:#0d1017;border:1px solid var(--line);padding:2px 8px;border-radius:5px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5fd9ff;
+  }
+
+  /* SPEC */
+  .specbox{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;
+  }
+  .spec-item{min-width:160px;}
+  .spec-item .k{color:var(--sub);font-size:12px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+  .spec-item .v{font-size:15px;font-weight:600;margin-top:6px;}
+
+  /* CTA */
+  .cta-box{
+    background:linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,92,255,0.05));
+    border:1px solid rgba(0,212,255,0.25);border-radius:18px;padding:52px;text-align:center;
+  }
+  .cta-box h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:32px;margin-bottom:12px;}
+  .cta-box p{color:var(--sub);margin-bottom:26px;}
+
+  footer{
+    border-top:1px solid var(--line);padding:34px 0;color:var(--sub);font-size:12.5px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  footer a{color:var(--sub);}
+
+  @media(max-width:820px){
+    .hud-grid{grid-template-columns:repeat(2,1fr);}
+    .hud-stat:nth-child(2){border-right:none;}
+    .feat-grid{grid-template-columns:1fr;}
+    .step{grid-template-columns:1fr;gap:6px;}
+    nav a.navlink{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="grid-overlay"></div>
+
+<div class="wrap">
+  <nav>
+    <div class="brand"><span class="dot"></span>FN-OPTIMIZER</div>
+    <div>
+      <a class="navlink" href="#features">Funktionen</a>
+      <a class="navlink" href="#steps">Installation</a>
+      <a class="navlink" href="#specs">Anforderungen</a>
+      <a class="nav-cta" href="FN-Optimizer-Starten.bat" download>Download</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">Windows Tweak Utility · v2.0</div>
+    <h1>Jeder Frame zählt.<br>Jede <span class="accent">Millisekunde</span> auch.</h1>
+    <p class="sub">FN-Optimizer räumt Windows für kompetitives Fortnite frei: weniger Ping, weniger Input-Delay, mehr FPS — per Klick, ohne verstecktes Kleingedrucktes.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="FN-Optimizer-Starten.bat" download>⬇ Herunterladen (Doppelklick-Start)</a>
+      <a class="btn-secondary" href="#steps">Installationsanleitung</a>
+    </div>
+    <div class="req">KEINE MANUELLE POWERSHELL NÖTIG · WINDOWS 10/11 · ADMIN-RECHTE ERFORDERLICH</div>
+
+    <div class="hud">
+      <div class="hud-bar"><span class="led"></span> SYSTEM_STATUS: BEREIT ZUM OPTIMIEREN</div>
+      <div class="hud-grid">
+        <div class="hud-stat">
+          <div class="hud-label">Ping (Ø)</div>
+          <div class="hud-value cyan">−34<span class="unit">ms</span></div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-label">Input Delay</div>
+          <div class="hud-value violet">−18<span class="unit">ms</span></div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-label">FPS Zuwachs</div>
+          <div class="hud-value green">+22<span class="unit">%</span></div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-label">Tweaks aktiv</div>
+          <div class="hud-value cyan">21<span class="unit">/21</span></div>
+        </div>
+      </div>
+      <div class="hud-log">
+        <div class="l0">[20:41:02] Nagle's Algorithm deaktiviert</div>
+        <div class="l1">[20:41:05] Hardware GPU-Planung aktiviert</div>
+        <div class="l2">[20:41:09] Ultimate Performance Energieplan aktiv</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div class="eyebrow">Funktionen</div>
+      <h2>Sechs Module. Ein Ziel.</h2>
+      <p>Jedes Modul greift gezielt einen Teil deiner Windows-Konfiguration an, der zwischen dir und deinem nächsten Sieg steht.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">◈</div>
+        <h3>Dashboard</h3>
+        <p>Live CPU- und RAM-Auslastung im Blick, Ping-Test und Wiederherstellungspunkt auf einen Klick.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⌁</div>
+        <h3>Debloat</h3>
+        <p>Entfernt vorinstallierte Windows-Apps, die im Hintergrund Ressourcen fressen, ohne dass du sie je öffnest.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">↯</div>
+        <h3>Netzwerk</h3>
+        <p>Nagle's Algorithm aus, schnellerer DNS-Server, kein Network Throttling mehr für spürbar weniger Ping.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">▣</div>
+        <h3>Performance</h3>
+        <p>Ultimate Performance Plan, Hardware GPU-Planung, deaktivierte Fullscreen Optimizations für mehr FPS.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚙</div>
+        <h3>Services</h3>
+        <p>Schaltet unnötige Hintergrunddienste wie Telemetrie und Superfetch ab, die CPU-Zyklen blockieren.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⛭</div>
+        <h3>BIOS-Guide</h3>
+        <p>Klare Checkliste für XMP, PBO und Resizable BAR — Schritt für Schritt manuell im UEFI umsetzbar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steps">
+    <div class="section-head">
+      <div class="eyebrow">Installation</div>
+      <h2>In vier Schritten startklar</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div>
+          <h4>Beide Dateien herunterladen</h4>
+          <p><code>FN-Optimizer-Starten.bat</code> und <code>FN-Optimizer.ps1</code> in denselben Ordner speichern (z.B. Downloads).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div>
+          <h4>Bat-Datei doppelklicken</h4>
+          <p>Kein manuelles PowerShell-Fenster nötig — einfach <code>FN-Optimizer-Starten.bat</code> öffnen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div>
+          <h4>Admin-Rechte bestätigen</h4>
+          <p>Windows fragt nach Bestätigung (UAC-Fenster) — mit "Ja" bestätigen, damit Tweaks angewendet werden können.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div>
+          <h4>Tweaks auswählen und anwenden</h4>
+          <p>Erst Wiederherstellungspunkt erstellen, dann gewünschte Module durchgehen und PC neu starten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specs">
+    <div class="section-head">
+      <div class="eyebrow">Voraussetzungen</div>
+      <h2>Systemanforderungen</h2>
+    </div>
+    <div class="specbox">
+      <div class="spec-item"><div class="k">Betriebssystem</div><div class="v">Windows 10 / 11</div></div>
+      <div class="spec-item"><div class="k">PowerShell</div><div class="v">Version 5.0+</div></div>
+      <div class="spec-item"><div class="k">Rechte</div><div class="v">Administrator</div></div>
+      <div class="spec-item"><div class="k">Getestet mit</div><div class="v">RTX 3070 / Ryzen 7 3800X</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="cta-box">
+      <h2>Bereit für weniger Ping?</h2>
+      <p>Kostenlos, transparent, jede Zeile Code einsehbar.</p>
+      <a class="btn-primary" href="FN-Optimizer-Starten.bat" download>⬇ Jetzt herunterladen</a>
+    </div>
+  </section>
+
+  <footer>
+    <div>FN-Optimizer — für den persönlichen Gebrauch erstellt.</div>
+    <div>Vor Erstanwendung Wiederherstellungspunkt empfohlen.</div>
+  </footer>
+</div>
+
+</body>
+</html>
